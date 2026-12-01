@@ -9,7 +9,7 @@ Projeto em Python/Jupyter para localizar uma viagem direta de ônibus em São Pa
 - `mapas/`: pasta onde o notebook salva o mapa final em HTML.
 - `requirements.txt`: bibliotecas necessárias.
 - `.env.example`: modelo do token da API.
-- `fluxograma.svg`: fluxograma do sistema.
+- `fluxograma_sistema_olho_vivo.png`: fluxograma atualizado do sistema.
 
 ## Preparar no Windows / VS Code
 
@@ -48,3 +48,7 @@ O arquivo `.env` não deve ser enviado ao GitHub. O `.gitignore` já o exclui. C
 A documentação oficial informa que a busca de paradas da Olho Vivo contempla atualmente apenas paradas de corredores. Assim, pode existir uma linha GTFS válida sem correspondência de parada oficial para previsão. Nessa situação, o sistema mantém o resultado GTFS identificado como tal e informa que a previsão está indisponível.
 
 Documentação: https://www.sptrans.com.br/desenvolvedores/api-do-olho-vivo-guia-de-referencia/documentacao-api/
+
+## Fluxograma do Sistema
+
+![Fluxograma do Sistema de Recomendação de Transporte Público](fluxograma_sistema_olho_vivo.png)
