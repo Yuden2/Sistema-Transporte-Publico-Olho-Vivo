@@ -9,7 +9,7 @@ Projeto em Python/Jupyter para localizar uma viagem direta de ônibus em São Pa
 - `mapas/`: pasta onde o notebook salva o mapa final em HTML.
 - `requirements.txt`: bibliotecas necessárias.
 - `.env.example`: modelo do token da API.
-- `fluxograma.svg`: fluxograma do algoritmo.
+- `fluxograma.svg`: fluxograma do sistema.
 
 ## Preparar no Windows / VS Code
 
