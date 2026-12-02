@@ -22,6 +22,12 @@ Sistema-Transporte-Publico-Olho-Vivo/
 ```
 
 
+## Abrir no VS Code e preparar a apresentação
+
+Abra a pasta principal no VS Code. O arquivo `ABRIR_PROJETO.bat` pode abrir essa pasta diretamente no editor quando o comando `code` estiver disponível. As tarefas de instalação, testes e abertura do notebook estão em `.vscode/tasks.json`.
+
+Consulte o [Guia de execução e apresentação](GUIA_APRESENTACAO.md) para instruções passo a passo, localização do fluxograma, explicação dos arquivos e roteiro para explicar o sistema.
+
 ## Requisitos
 
 - Python 3.10 ou superior.
