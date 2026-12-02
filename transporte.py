@@ -257,61 +257,108 @@ def demonstracao():
     return resultados[0], caminho
 
 def enriquecer_com_api(resultado, cliente):
-    saida = {"api_status": "indisponível", "previsao": "Previsão de chegada indisponível no momento.",
-        "veiculos": [], "referencia": None, "motivo": None}
+    saida = {
+        "api_status": "indisponível",
+        "previsao": "Previsão de chegada indisponível no momento.",
+        "veiculos": [],
+        "veiculos_posicao": [],
+        "referencia": None,
+        "motivo": None,
+    }
     try:
-        linhas = cliente.buscar_linha(resultado["linha"])
+        # No GTFS, route_short_name pode conter o sufixo da variante (ex.: 805L-10).
+        # Na Olho Vivo, a busca deve começar pelo letreiro-base (ex.: 805L).
+        letreiro_gtfs = str(resultado.get("linha", "")).strip()
+        letreiro_base = letreiro_gtfs.split("-")[0].strip()
+        if not letreiro_base:
+            raise ProjetoError("A viagem selecionada não possui letreiro GTFS.")
+
+        linhas = cliente.buscar_linha(letreiro_base)
         if not isinstance(linhas, list):
-            raise ProjetoError("Formato inesperado na busca de linhas.")
-        def letreiro_api(item):
-            prefixo = str(item.get("lt", "")).strip()
-            tipo = item.get("tl")
-            return f"{prefixo}-{int(tipo):02d}" if prefixo and tipo is not None else prefixo
-        linha = next((x for x in linhas if letreiro_api(x).casefold() == str(resultado["linha"]).strip().casefold()), None)
-        if linha is None:
-            linha = next((x for x in linhas if str(x.get("lt", "")).strip().casefold() == str(resultado["linha"]).split("-")[0].strip().casefold()), None)
-        if linha is None:
-            raise ProjetoError("A linha GTFS não foi localizada com o mesmo letreiro na Olho Vivo.")
-        codigo_linha = linha.get("cl")
-        if not codigo_linha:
-            raise ProjetoError("A API não retornou o código oficial da linha.")
-        paradas = cliente.paradas_da_linha(codigo_linha)
-        if not isinstance(paradas, list):
-            raise ProjetoError("Formato inesperado na consulta de paradas.")
+            raise ProjetoError("Formato inesperado na busca de linhas da Olho Vivo.")
+        if not linhas:
+            # Segunda tentativa: alguns cadastros podem responder à busca pelo letreiro completo.
+            linhas = cliente.buscar_linha(letreiro_gtfs)
+        if not isinstance(linhas, list):
+            raise ProjetoError("Formato inesperado na busca de linhas da Olho Vivo.")
+
+        candidatos = [
+            item for item in linhas
+            if str(item.get("lt", "")).strip().casefold() == letreiro_base.casefold()
+            and item.get("cl") is not None
+        ]
+        if not candidatos:
+            letreiros = sorted({
+                str(item.get("lt", "")).strip()
+                for item in linhas if item.get("lt")
+            })
+            detalhe = ", ".join(letreiros[:8]) if letreiros else "nenhuma linha retornada"
+            raise ProjetoError(
+                f"A Olho Vivo não retornou o letreiro-base {letreiro_base}. "
+                f"Letreiros encontrados na busca: {detalhe}."
+            )
+
         alvo = resultado["embarque"]
-        correspondencias = []
-        for parada in paradas:
-            try:
-                distancia = haversine(alvo["lat"], alvo["lon"], float(parada.get("py")), float(parada.get("px")))
-                if distancia <= 100:
-                    correspondencias.append((distancia, parada))
-            except (TypeError, ValueError):
+        melhor = None
+        # Quando há mais de uma variante do mesmo letreiro, identifica a linha
+        # pela parada oficial mais próxima do ponto de embarque GTFS.
+        for candidata in candidatos:
+            paradas_candidata = cliente.paradas_da_linha(candidata["cl"])
+            if not isinstance(paradas_candidata, list):
                 continue
-        if not correspondencias:
-            raise ProjetoError("Não foi encontrada parada oficial da API próxima ao embarque GTFS.")
-        _, parada = min(correspondencias, key=lambda x: x[0])
+            for parada_candidata in paradas_candidata:
+                try:
+                    distancia = haversine(
+                        alvo["lat"], alvo["lon"],
+                        float(parada_candidata.get("py")),
+                        float(parada_candidata.get("px")),
+                    )
+                except (TypeError, ValueError):
+                    continue
+                if melhor is None or distancia < melhor[0]:
+                    melhor = (distancia, candidata, parada_candidata)
+
+        if melhor is None or melhor[0] > 500:
+            distancia_txt = "sem coordenadas de parada compatíveis" if melhor is None else f"parada mais próxima a {melhor[0]:.0f} m"
+            raise ProjetoError(
+                f"A linha {letreiro_base} foi localizada, mas não foi possível confirmar "
+                f"a variante pelo embarque GTFS ({distancia_txt})."
+            )
+
+        distancia, linha, parada = melhor
+        codigo_linha = linha.get("cl")
         codigo_parada = parada.get("cp")
-        if not codigo_parada:
-            raise ProjetoError("A parada correspondente não possui código oficial.")
+        if not codigo_linha or not codigo_parada:
+            raise ProjetoError("A linha ou a parada correspondente não possui código oficial.")
+
         previsao = cliente.previsao(codigo_parada, codigo_linha)
         saida["referencia"] = previsao.get("hr") if isinstance(previsao, dict) else None
         dados_parada = previsao.get("p", {}) if isinstance(previsao, dict) else {}
         linhas_previsao = dados_parada.get("l", []) if isinstance(dados_parada, dict) else []
-        linha_previsao = next((x for x in linhas_previsao if str(x.get("cl")) == str(codigo_linha)), None)
+        linha_previsao = next(
+            (x for x in linhas_previsao if str(x.get("cl")) == str(codigo_linha)),
+            None,
+        )
         veiculos = linha_previsao.get("vs", []) if linha_previsao else []
         if veiculos:
             horarios = [v.get("t") for v in veiculos if v.get("t")]
             if horarios:
                 saida["previsao"] = "Previsão informada pela Olho Vivo: " + ", ".join(horarios)
             saida["veiculos"] = veiculos
+
         try:
             posicoes = cliente.posicoes(codigo_linha)
             saida["veiculos_posicao"] = posicoes.get("vs", []) if isinstance(posicoes, dict) else []
         except ProjetoError:
+            # A previsão pode estar disponível mesmo se a posição falhar.
             saida["veiculos_posicao"] = []
+
         saida["api_status"] = "consultada"
         saida["linha_api"] = linha
         saida["parada_api"] = parada
+        saida["distancia_parada_api_m"] = round(distancia, 1)
+        if not veiculos:
+            saida["previsao"] = "Linha e parada confirmadas na Olho Vivo, mas não há previsão de chegada retornada neste momento."
     except ProjetoError as erro:
         saida["motivo"] = str(erro)
     return saida
