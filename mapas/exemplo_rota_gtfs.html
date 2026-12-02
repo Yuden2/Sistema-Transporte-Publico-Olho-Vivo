@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo de rota — linha 805L-10</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{font-family:Arial,sans-serif;margin:0;color:#263746}header{padding:14px 18px;background:#f4f6f8;border-bottom:1px solid #d8e0e7}h1{font-size:19px;margin:0 0 6px}p{margin:4px 0;font-size:13px}#map{height:calc(100vh - 94px);min-height:480px}
+</style>
+</head>
+<body>
+<header><h1>Exemplo de viagem direta — linha 805L-10</h1><p>Mapa demonstrativo gerado com dados GTFS incluídos no projeto. Não representa posição ou previsão em tempo real.</p><p>Embarque: Fórum João Mendes · Desembarque: Av. Paulista, 1754 · 21 paradas no trecho</p></header>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const origem=[-23.55052,-46.63331], destino=[-23.5616,-46.6559];
+const embarque=[-23.552429,-46.633532], desembarque=[-23.560303,-46.657365];
+const shape=[[-23.552338,-46.633574],[-23.552665,-46.633174],[-23.552935,-46.633292],[-23.553442,-46.633244],[-23.556373,-46.633046],[-23.560059,-46.632817],[-23.564113,-46.632507],[-23.56675,-46.633273],[-23.567813,-46.633495],[-23.56824,-46.633346],[-23.569256,-46.632656],[-23.569777,-46.632588],[-23.570222,-46.632743],[-23.570713,-46.633115],[-23.571686,-46.633282],[-23.572399,-46.633051],[-23.572865,-46.632711],[-23.573242,-46.632224],[-23.573391,-46.631603],[-23.574027,-46.631347],[-23.574329,-46.63167],[-23.574476,-46.632291],[-23.574941,-46.633667],[-23.575484,-46.63458],[-23.575886,-46.634989],[-23.577237,-46.635689],[-23.578332,-46.63541],[-23.578807,-46.635499],[-23.57915,-46.635716],[-23.579349,-46.638033],[-23.579064,-46.638795],[-23.578706,-46.639038],[-23.578339,-46.638783],[-23.578013,-46.638802],[-23.577846,-46.639235],[-23.578037,-46.640444],[-23.577209,-46.640741],[-23.575315,-46.641412],[-23.574249,-46.642005],[-23.572411,-46.642897],[-23.570906,-46.644616],[-23.568858,-46.647305],[-23.565729,-46.651206],[-23.5631,-46.654378],[-23.560169,-46.65778]];
+const map=L.map('map').setView(origem,14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+L.polyline(shape,{color:'#1769aa',weight:5,opacity:.85}).addTo(map).bindPopup('Trecho geográfico do shape GTFS');
+L.marker(origem).addTo(map).bindPopup('Origem informada');
+L.marker(destino).addTo(map).bindPopup('Destino informado');
+L.circleMarker(embarque,{radius:7,color:'#1769aa'}).addTo(map).bindPopup('Embarque: Fórum João Mendes');
+L.circleMarker(desarqueFix(),{radius:7,color:'#d97706'}).addTo(map).bindPopup('Desembarque: Av. Paulista, 1754');
+map.fitBounds([origem,destino,embarque,desembarque]);
+function desarqueFix(){return desembarque;}
+</script>
+</body>
+</html>
