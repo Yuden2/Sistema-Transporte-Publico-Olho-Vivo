@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from transporte import ProjetoError, OlhoVivo, carregar_gtfs, haversine, validar_coordenadas, paradas_proximas, viagens_diretas, criar_mapa
+from transporte import ProjetoError, OlhoVivo, carregar_gtfs, haversine, validar_coordenadas, paradas_proximas, viagens_diretas, criar_mapa, enriquecer_com_api
 
 class TesteSistema(unittest.TestCase):
     @classmethod
@@ -44,6 +44,29 @@ class TesteSistema(unittest.TestCase):
     def test_api_sem_token_nao_finge_autenticacao(self):
         with self.assertRaises(ProjetoError):
             OlhoVivo(token="").autenticar()
+
+
+    def test_api_interpreta_resposta_documentada(self):
+        class APIFalsa:
+            def buscar_linha(self, termo):
+                return [{"lt": "805L", "tl": 10, "cl": 123}]
+            def paradas_da_linha(self, codigo):
+                return [{"cp": 55, "py": -23.55, "px": -46.63}]
+            def previsao(self, parada, linha):
+                return {"hr": "12:00", "p": {"l": [
+                    {"cl": 123, "vs": [{"p": "1234", "t": "12:05", "py": -23.55, "px": -46.63}]}
+                ]}}
+            def posicoes(self, linha):
+                return {"vs": [{"p": "1234", "py": -23.55, "px": -46.63}]}
+
+        resultado = {
+            "linha": "805L-10",
+            "embarque": {"lat": -23.55, "lon": -46.63}
+        }
+        dados = enriquecer_com_api(resultado, APIFalsa())
+        self.assertEqual(dados["api_status"], "consultada")
+        self.assertIn("12:05", dados["previsao"])
+        self.assertEqual(len(dados["veiculos_posicao"]), 1)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
