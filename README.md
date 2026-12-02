@@ -7,7 +7,6 @@ Projeto acadêmico em Python para localizar uma viagem direta de ônibus na cida
 ```text
 Sistema-Transporte-Publico-Olho-Vivo/
 ├── data/gtfs/gtfs_sptrans.zip
-├── dados/gtfs_sptrans.zip
 ├── notebooks/sistema_recomendacao.ipynb
 ├── documentacao/
 │   ├── fluxograma.md
@@ -22,7 +21,6 @@ Sistema-Transporte-Publico-Olho-Vivo/
 └── README.md
 ```
 
-A pasta `data/gtfs` contém a mesma base GTFS que já estava publicada em `dados/`, no caminho esperado pelo módulo Python.
 
 ## Requisitos
 
@@ -89,7 +87,7 @@ Execute:
 python -m unittest discover -s testes -v
 ```
 
-O pacote de referência enviado para esta atualização traz um registro de sete testes locais aprovados. Depois de baixar o repositório, execute novamente o comando acima para confirmar os testes no seu computador. A autenticação real e as previsões da API não foram testadas sem token válido.
+Os testes automatizados verificam o carregamento da base, cálculos de distância, validação de coordenadas, busca de paradas, ordem de embarque/desembarque, geração do mapa e ausência de token. Execute o comando acima no ambiente local. A autenticação real e as previsões da API dependem de um token válido e não são cobertas pelos testes offline.
 
 ## Limites do projeto
 
