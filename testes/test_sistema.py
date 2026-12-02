@@ -46,6 +46,36 @@ class TesteSistema(unittest.TestCase):
             OlhoVivo(token="").autenticar()
 
 
+    def test_api_busca_pelo_letreiro_base_e_confirma_parada(self):
+        class APIFalsa:
+            def __init__(self):
+                self.termos = []
+            def buscar_linha(self, termo):
+                self.termos.append(termo)
+                return [
+                    {"lt": "805L", "tl": 1, "cl": 111},
+                    {"lt": "805L", "tl": 10, "cl": 123},
+                ]
+            def paradas_da_linha(self, codigo):
+                if codigo == 111:
+                    return [{"cp": 51, "py": -23.60, "px": -46.70}]
+                return [{"cp": 55, "py": -23.55, "px": -46.63}]
+            def previsao(self, parada, linha):
+                return {"hr": "12:00", "p": {"l": [{"cl": linha, "vs": []}]}}
+            def posicoes(self, linha):
+                return {"vs": []}
+
+        cliente = APIFalsa()
+        resultado = {
+            "linha": "805L-10",
+            "embarque": {"lat": -23.55, "lon": -46.63}
+        }
+        dados = enriquecer_com_api(resultado, cliente)
+        self.assertEqual(cliente.termos[0], "805L")
+        self.assertEqual(dados["api_status"], "consultada")
+        self.assertEqual(dados["linha_api"]["cl"], 123)
+        self.assertEqual(dados["parada_api"]["cp"], 55)
+
     def test_api_interpreta_resposta_documentada(self):
         class APIFalsa:
             def buscar_linha(self, termo):
