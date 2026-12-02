@@ -1,15 +1,28 @@
 # Sistema de recomendação de transporte público
 
-Projeto acadêmico desenvolvido em Python para procurar uma viagem direta de ônibus na cidade de São Paulo. A busca utiliza a base GTFS da SPTrans. A API Olho Vivo é consultada separadamente para obter informações operacionais, quando há token válido e dados disponíveis.
+Projeto acadêmico em Python para localizar uma viagem direta de ônibus na cidade de São Paulo. A busca utiliza a base GTFS da SPTrans. A API Olho Vivo é consultada separadamente para informações operacionais, quando há token válido e dados disponíveis.
 
-## Arquivos do projeto
+## Estrutura
 
-- `notebooks/sistema_recomendacao.ipynb`: notebook principal.
-- `dados/gtfs_sptrans.zip`: base GTFS utilizada na análise.
-- `mapas/`: local onde o notebook salva o mapa em HTML.
-- `requirements.txt`: dependências do projeto.
-- `.env.example`: modelo para configurar o token da API.
-- `documentacao/fluxograma.md`: descrição do fluxo do sistema.
+```text
+Sistema-Transporte-Publico-Olho-Vivo/
+├── data/gtfs/gtfs_sptrans.zip
+├── dados/gtfs_sptrans.zip
+├── notebooks/sistema_recomendacao.ipynb
+├── documentacao/
+│   ├── fluxograma.md
+│   └── fluxograma_sistema.svg
+├── mapas/
+├── testes/test_sistema.py
+├── transporte.py
+├── executar.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+A pasta `data/gtfs` contém a mesma base GTFS que já estava publicada em `dados/`, no caminho esperado pelo módulo Python.
 
 ## Requisitos
 
@@ -34,47 +47,54 @@ Para iniciar o Jupyter:
 jupyter notebook
 ```
 
-Abra `notebooks/sistema_recomendacao.ipynb` e execute as células na ordem, de cima para baixo. Não é necessário instalar extensões adicionais do VS Code.
+Abra `notebooks/sistema_recomendacao.ipynb` e execute as células na ordem, de cima para baixo. O notebook usa o módulo `transporte.py` e salva o mapa em `mapas/rota_recomendada.html`.
 
-## Configuração da API
+Também é possível executar pelo terminal:
 
-A pesquisa pela base GTFS não depende do token. Para consultar os dados da Olho Vivo:
-
-1. Faça uma cópia de `.env.example` com o nome `.env`.
-2. Informe o token recebido no portal de desenvolvedores da SPTrans.
-3. Não compartilhe nem envie o arquivo `.env` ao GitHub.
-
-Exemplo do conteúdo do arquivo local:
-
-```text
-SPTRANS_TOKEN=SEU_TOKEN
+```powershell
+python executar.py
 ```
 
-Sem token, ou se a API estiver indisponível, a pesquisa GTFS ainda pode ser executada. Nesse caso, previsão e posição de veículos não são apresentadas como se fossem dados reais.
+## Como funciona
 
-## Como a busca funciona
+O sistema recebe origem e destino por coordenadas. A função `geocodificar()` permite pesquisar endereços e retornar coordenadas para conferência. O sistema procura paradas próximas dentro do raio configurado e verifica se existe uma mesma viagem GTFS que passe primeiro pelo embarque e depois pelo desembarque. Não são montadas opções com baldeação.
 
-O sistema recebe origem e destino por endereço ou coordenadas, procura paradas próximas dentro do raio configurado e verifica se existe uma mesma viagem GTFS que passe primeiro pelo embarque e depois pelo desembarque. A busca considera viagens de ônibus e não monta itinerários com baldeação.
+A seleção considera a distância estimada de caminhada e a quantidade de paradas. O mapa Folium apresenta origem, destino, embarque, desembarque e paradas intermediárias. O traçado do ônibus vem de `shapes.txt`; se não houver geometria compatível, o sistema informa a limitação em vez de desenhar um trajeto fictício.
 
-Quando encontra uma opção, o sistema apresenta a linha, as paradas de embarque e desembarque e as paradas intermediárias. O traçado do ônibus é obtido de `shapes.txt`; se não houver geometria compatível, o sistema deve informar essa limitação em vez de desenhar uma linha fictícia.
+As distâncias de caminhada são estimativas em linha reta, não rotas reais pelas calçadas.
 
-As distâncias de caminhada são estimativas em linha reta. Elas não representam o caminho real pelas calçadas.
+## Fluxograma
 
-## GTFS e tempo real
+O fluxograma do processo está disponível em SVG na pasta `documentacao` e pode ser aberto diretamente pelo navegador ou pelo GitHub:
 
-A base GTFS contém informações estáticas da programação. Ela não confirma que um ônibus está circulando naquele momento e não fornece previsão em tempo real. Essas informações dependem de consulta válida à API Olho Vivo.
+![Fluxograma do sistema](documentacao/fluxograma_sistema.svg)
 
-A disponibilidade de previsões depende também de a parada da viagem encontrada ter correspondência com os códigos aceitos pela API. Quando essa correspondência não existe, a previsão fica indisponível, sem estimativa inventada.
+## API Olho Vivo
 
-## Limites geográficos
+A busca GTFS e a geração do mapa funcionam sem token. Para consultar dados em tempo real:
 
-A base incluída corresponde ao sistema de transporte da cidade de São Paulo. Coordenadas de outros municípios, como Hortolândia, Sumaré ou Campinas, não devem ser tratadas como atendidas por essa base.
+1. Copie `.env.example` e renomeie a cópia para `.env`.
+2. Preencha `SPTRANS_TOKEN` com um token pessoal válido da SPTrans.
+3. Não publique nem compartilhe o arquivo `.env`.
 
-## Testes e conferência
+A previsão e a posição dependem de autenticação, disponibilidade do serviço e correspondência entre os códigos de linha e parada. Se não houver retorno compatível, o sistema informa que a previsão está indisponível. Não se deve apresentar horário programado do GTFS como previsão em tempo real.
 
-Execute o notebook de cima para baixo. Os testes apresentados no notebook verificam funções locais com a base GTFS. A autenticação e a previsão reais exigem token válido e disponibilidade da API; não devem ser consideradas testadas apenas porque o notebook foi executado sem erros na parte GTFS.
+Documentação oficial: https://www.sptrans.com.br/desenvolvedores/api-do-olho-vivo-guia-de-referencia/
 
-## Referência
+## Testes
 
-Documentação oficial da API Olho Vivo:  
-https://www.sptrans.com.br/desenvolvedores/api-do-olho-vivo-guia-de-referencia/
+Execute:
+
+```powershell
+python -m unittest discover -s testes -v
+```
+
+O pacote de referência enviado para esta atualização traz um registro de sete testes locais aprovados. Depois de baixar o repositório, execute novamente o comando acima para confirmar os testes no seu computador. A autenticação real e as previsões da API não foram testadas sem token válido.
+
+## Limites do projeto
+
+- A base GTFS incluída corresponde à rede municipal de São Paulo.
+- A busca procura apenas viagens diretas, sem integração ou baldeação.
+- A geocodificação depende de serviço externo; coordenadas podem ser informadas manualmente.
+- A API Olho Vivo pode não fornecer previsão para todas as paradas.
+- Horários GTFS são dados estáticos e não representam a posição atual dos ônibus.
