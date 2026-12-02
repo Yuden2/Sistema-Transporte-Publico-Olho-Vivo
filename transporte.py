@@ -110,8 +110,8 @@ def viagens_diretas(gtfs, origem, destino, raio=500, limite=10):
         (calendario.inicio <= pd.Timestamp(hoje)) &
         (calendario.fim >= pd.Timestamp(hoje))
     ].service_id)
-    if ativos:
-        pares = pares[pares.service_id.isin(ativos)]
+    # Sem serviço ativo no calendário para a data consultada, não há viagem válida.
+    pares = pares[pares.service_id.isin(ativos)]
     pares = pares.sort_values(["caminhada_total_m", "qtd_paradas"]).drop_duplicates(
         ["trip_id", "stop_id_embarque", "stop_id_desembarque"]
     )
@@ -263,7 +263,13 @@ def enriquecer_com_api(resultado, cliente):
         linhas = cliente.buscar_linha(resultado["linha"])
         if not isinstance(linhas, list):
             raise ProjetoError("Formato inesperado na busca de linhas.")
-        linha = next((x for x in linhas if str(x.get("lt", "")).strip() == str(resultado["linha"]).strip()), None)
+        def letreiro_api(item):
+            prefixo = str(item.get("lt", "")).strip()
+            tipo = item.get("tl")
+            return f"{prefixo}-{int(tipo):02d}" if prefixo and tipo is not None else prefixo
+        linha = next((x for x in linhas if letreiro_api(x).casefold() == str(resultado["linha"]).strip().casefold()), None)
+        if linha is None:
+            linha = next((x for x in linhas if str(x.get("lt", "")).strip().casefold() == str(resultado["linha"]).split("-")[0].strip().casefold()), None)
         if linha is None:
             raise ProjetoError("A linha GTFS não foi localizada com o mesmo letreiro na Olho Vivo.")
         codigo_linha = linha.get("cl")
@@ -289,13 +295,14 @@ def enriquecer_com_api(resultado, cliente):
             raise ProjetoError("A parada correspondente não possui código oficial.")
         previsao = cliente.previsao(codigo_parada, codigo_linha)
         saida["referencia"] = previsao.get("hr") if isinstance(previsao, dict) else None
-        dados = previsao.get("p", {}) if isinstance(previsao, dict) else {}
-        veiculos = dados.get("vs", []) if isinstance(dados, dict) else []
+        dados_parada = previsao.get("p", {}) if isinstance(previsao, dict) else {}
+        linhas_previsao = dados_parada.get("l", []) if isinstance(dados_parada, dict) else []
+        linha_previsao = next((x for x in linhas_previsao if str(x.get("cl")) == str(codigo_linha)), None)
+        veiculos = linha_previsao.get("vs", []) if linha_previsao else []
         if veiculos:
-            primeiro = veiculos[0]
-            horario = primeiro.get("t") or primeiro.get("ta")
-            if horario:
-                saida["previsao"] = "Previsão informada pela Olho Vivo: " + str(horario)
+            horarios = [v.get("t") for v in veiculos if v.get("t")]
+            if horarios:
+                saida["previsao"] = "Previsão informada pela Olho Vivo: " + ", ".join(horarios)
             saida["veiculos"] = veiculos
         try:
             posicoes = cliente.posicoes(codigo_linha)
