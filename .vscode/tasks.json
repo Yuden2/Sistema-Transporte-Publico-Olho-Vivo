@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Projeto: instalar dependências",
+      "type": "shell",
+      "command": "python -m pip install -r requirements.txt",
+      "problemMatcher": []
+    },
+    {
+      "label": "Projeto: executar testes",
+      "type": "shell",
+      "command": "python -m unittest discover -s testes -v",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Projeto: abrir notebook",
+      "type": "shell",
+      "command": "python -m notebook notebooks/sistema_recomendacao.ipynb",
+      "problemMatcher": []
+    }
+  ]
+}
