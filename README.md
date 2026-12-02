@@ -47,7 +47,7 @@ Para iniciar o Jupyter:
 jupyter notebook
 ```
 
-Abra `notebooks/sistema_recomendacao.ipynb` e execute as células na ordem, de cima para baixo. O notebook usa o módulo `transporte.py` e salva o mapa em `mapas/rota_recomendada.html`.
+Abra `notebooks/sistema_recomendacao.ipynb` e execute as células na ordem, de cima para baixo. O notebook usa o módulo `transporte.py` e salva o mapa da consulta em `mapas/rota_recomendada.html`. Há também um exemplo pronto em [`mapas/exemplo_rota_gtfs.html`](mapas/exemplo_rota_gtfs.html), gerado com um trecho real do shape GTFS para facilitar a análise do professor.
 
 Também é possível executar pelo terminal:
 
