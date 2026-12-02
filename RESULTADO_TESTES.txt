@@ -1,0 +1,7 @@
+Resultado registrado no pacote de referência:
+
+7 testes automatizados concluídos com resultado OK.
+
+Os testes cobrem leitura do GTFS, cálculo Haversine, validação de coordenadas, paradas próximas, busca de viagem direta, geração de mapa HTML e ausência de token da API.
+
+Este registro veio do ZIP fornecido. A execução deve ser repetida após baixar o repositório. A autenticação real e as previsões da API Olho Vivo não foram testadas sem token válido.
