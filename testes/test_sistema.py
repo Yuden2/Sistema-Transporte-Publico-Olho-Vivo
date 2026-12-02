@@ -3,10 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from transporte import (
-    ProjetoError, OlhoVivo, carregar_gtfs, haversine, validar_coordenadas,
-    paradas_proximas, viagens_diretas, criar_mapa
-)
+from transporte import ProjetoError, OlhoVivo, carregar_gtfs, haversine, validar_coordenadas, paradas_proximas, viagens_diretas, criar_mapa
 
 class TesteSistema(unittest.TestCase):
     @classmethod
@@ -32,17 +29,13 @@ class TesteSistema(unittest.TestCase):
         self.assertTrue((paradas.distancia_m <= 500).all())
 
     def test_viagem_direta_real_gtfs(self):
-        opcoes, _, _ = viagens_diretas(
-            self.gtfs, (-23.55052, -46.63331), (-23.56160, -46.65590), 500
-        )
+        opcoes, _, _ = viagens_diretas(self.gtfs, (-23.55052, -46.63331), (-23.56160, -46.65590), 500)
         self.assertGreater(len(opcoes), 0)
         self.assertLess(opcoes[0]["embarque"]["sequencia"], opcoes[0]["desembarque"]["sequencia"])
         self.assertEqual(opcoes[0]["linha"], "805L-10")
 
     def test_mapa_html(self):
-        opcoes, _, _ = viagens_diretas(
-            self.gtfs, (-23.55052, -46.63331), (-23.56160, -46.65590), 500
-        )
+        opcoes, _, _ = viagens_diretas(self.gtfs, (-23.55052, -46.63331), (-23.56160, -46.65590), 500)
         caminho = Path(__file__).resolve().parents[1] / "mapas" / "teste.html"
         _, arquivo = criar_mapa(self.gtfs, opcoes[0], (-23.55052, -46.63331), (-23.56160, -46.65590), caminho)
         self.assertTrue(arquivo.exists())
