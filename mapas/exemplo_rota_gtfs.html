@@ -23,9 +23,8 @@ L.polyline(shape,{color:'#1769aa',weight:5,opacity:.85}).addTo(map).bindPopup('T
 L.marker(origem).addTo(map).bindPopup('Origem informada');
 L.marker(destino).addTo(map).bindPopup('Destino informado');
 L.circleMarker(embarque,{radius:7,color:'#1769aa'}).addTo(map).bindPopup('Embarque: Fórum João Mendes');
-L.circleMarker(desarqueFix(),{radius:7,color:'#d97706'}).addTo(map).bindPopup('Desembarque: Av. Paulista, 1754');
+L.circleMarker(desembarque,{radius:7,color:'#d97706'}).addTo(map).bindPopup('Desembarque: Av. Paulista, 1754');
 map.fitBounds([origem,destino,embarque,desembarque]);
-function desarqueFix(){return desembarque;}
 </script>
 </body>
 </html>
