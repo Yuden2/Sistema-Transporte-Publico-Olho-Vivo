@@ -21,13 +21,6 @@ Sistema-Transporte-Publico-Olho-Vivo/
 └── README.md
 ```
 
-
-## Abrir no VS Code e preparar a apresentação
-
-Abra a pasta principal no VS Code. O arquivo `ABRIR_PROJETO.bat` pode abrir essa pasta diretamente no editor quando o comando `code` estiver disponível. As tarefas de instalação, testes e abertura do notebook estão em `.vscode/tasks.json`.
-
-Consulte o [Guia de execução e apresentação](GUIA_APRESENTACAO.md) para instruções passo a passo, localização do fluxograma, explicação dos arquivos e roteiro para explicar o sistema.
-
 ## Requisitos
 
 - Python 3.10 ou superior.
@@ -40,7 +33,7 @@ Abra o terminal na pasta principal do projeto e execute:
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
@@ -51,7 +44,7 @@ Para iniciar o Jupyter:
 jupyter notebook
 ```
 
-Abra `notebooks/sistema_recomendacao.ipynb` e execute as células na ordem, de cima para baixo. O notebook usa o módulo `transporte.py` e salva o mapa da consulta em `mapas/rota_recomendada.html`. Há também um exemplo pronto em [`mapas/exemplo_rota_gtfs.html`](mapas/exemplo_rota_gtfs.html), gerado com um trecho real do shape GTFS para facilitar a análise do professor.
+Abra `notebooks/sistema_recomendacao.ipynb` e execute as células na ordem, de cima para baixo. O notebook usa o módulo `transporte.py` e salva o mapa da consulta em `mapas/rota_recomendada.html`. Há também um exemplo em [`mapas/exemplo_rota_gtfs.html`](mapas/exemplo_rota_gtfs.html).
 
 Também é possível executar pelo terminal:
 
@@ -69,7 +62,7 @@ As distâncias de caminhada são estimativas em linha reta, não rotas reais pel
 
 ## Fluxograma
 
-O fluxograma do processo está disponível em SVG na pasta `documentacao` e pode ser aberto diretamente pelo navegador ou pelo GitHub:
+O fluxograma do processo está disponível em SVG na pasta `documentacao` e pode ser aberto pelo navegador ou pelo GitHub:
 
 ![Fluxograma do sistema](documentacao/fluxograma_sistema.svg)
 
@@ -93,7 +86,7 @@ Execute:
 python -m unittest discover -s testes -v
 ```
 
-Os testes automatizados verificam o carregamento da base, cálculos de distância, validação de coordenadas, busca de paradas, ordem de embarque/desembarque, geração do mapa e ausência de token. Execute o comando acima no ambiente local. A autenticação real e as previsões da API dependem de um token válido e não são cobertas pelos testes offline.
+Os testes automatizados verificam o carregamento da base, cálculos de distância, validação de coordenadas, busca de paradas, ordem de embarque/desembarque, geração do mapa e ausência de token. A autenticação real e as previsões da API dependem de um token válido e não são cobertas pelos testes offline.
 
 ## Limites do projeto
 
